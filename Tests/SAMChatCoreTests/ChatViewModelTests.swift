@@ -11,6 +11,7 @@ private struct Harness {
     let history: ChatHistoryStore
     let historyPreferences: MemoryHistoryPreferencesStore
     let riskStore: MemoryAPIKeyRiskStore
+    let searchPreferences: MemoryWebSearchPreferencesStore
     let directory: URL
 
     func cleanup() {
@@ -40,7 +41,9 @@ struct ChatViewModelTests {
         acknowledged: Bool = true,
         contextProvider: LocalContextProviding = FixedContextProvider(),
         modelClient: ModelListing? = nil,
-        existingState: ChatHistoryState? = nil
+        existingState: ChatHistoryState? = nil,
+        searchProvider: WebSearchProviding? = nil,
+        webSearchEnabled: Bool = false
     ) -> Harness {
         let settings = MemorySettingsStore(profile: .starter)
         let keys = MemoryAPIKeyStore(keys: configured ? ["deepseek": "test-key"] : [:])
@@ -50,6 +53,7 @@ struct ChatViewModelTests {
         }
         let preferences = MemoryHistoryPreferencesStore(retention: retention)
         let riskStore = MemoryAPIKeyRiskStore(acknowledged: acknowledged)
+        let searchPreferences = MemoryWebSearchPreferencesStore(enabled: webSearchEnabled)
         let model = ChatViewModel(
             settingsStore: settings,
             keyStore: keys,
@@ -58,7 +62,9 @@ struct ChatViewModelTests {
             apiKeyRiskStore: riskStore,
             streamer: streamer,
             modelClient: modelClient ?? StubModelClient(result: .success([])),
-            contextProvider: contextProvider
+            contextProvider: contextProvider,
+            searchProvider: searchProvider ?? StubWebSearchProvider(),
+            webSearchPreferences: searchPreferences
         )
         return Harness(
             model: model,
@@ -67,6 +73,7 @@ struct ChatViewModelTests {
             history: storage.store,
             historyPreferences: preferences,
             riskStore: riskStore,
+            searchPreferences: searchPreferences,
             directory: storage.directory
         )
     }
@@ -345,5 +352,109 @@ struct ChatViewModelTests {
         #expect(await waitUntil { !harness.model.isStreaming })
         #expect(harness.model.messages.map(\.role) == [.user])
         #expect(harness.model.errorMessage != nil)
+    }
+
+    @Test func webSearchAddsContextAndPersistsSources() async throws {
+        let sources = [
+            WebSearchSource(
+                title: "Swift 文档",
+                url: "https://example.com/swift",
+                snippet: "Swift programming language documentation"
+            ),
+            WebSearchSource(
+                title: "Swift 新闻",
+                url: "https://example.com/news",
+                snippet: "Recent Swift announcements"
+            ),
+        ]
+        let searchProvider = StubWebSearchProvider(result: .success(sources))
+        let streamer = ScriptedStreamer([.success(["根据资料回答 [1]。"])])
+        let harness = makeHarness(streamer: streamer, searchProvider: searchProvider)
+        defer { harness.cleanup() }
+
+        harness.model.setWebSearchEnabled(true)
+        #expect(harness.model.isWebSearchEnabled)
+        #expect(harness.searchPreferences.enabled)
+
+        harness.model.draft = "Swift 是什么？"
+        harness.model.sendMessage()
+        #expect(await waitUntil { !harness.model.isStreaming })
+
+        #expect(searchProvider.queries == ["Swift 是什么？"])
+        #expect(searchProvider.limits == [5])
+        #expect(streamer.callCount == 1)
+        let requestMessages = try #require(streamer.receivedMessages.first)
+        let context = try #require(
+            requestMessages.first { $0.role == .system && $0.content.hasPrefix("[联网搜索结果]") }
+        )
+        #expect(context.content.contains("Swift 文档"))
+        #expect(context.content.contains("https://example.com/swift"))
+        #expect(context.content.contains("[2]"))
+        #expect(harness.model.messages.last?.sources == sources)
+        #expect(
+            harness.history.loadState().conversations.first?
+                .messages.last?.sources == sources
+        )
+        #expect(harness.model.errorMessage == nil)
+    }
+
+    @Test func webSearchIsOffByDefaultAndSkipsProvider() async {
+        let searchProvider = StubWebSearchProvider(result: .success([]))
+        let streamer = ScriptedStreamer([.success(["正常回答"])])
+        let harness = makeHarness(streamer: streamer, searchProvider: searchProvider)
+        defer { harness.cleanup() }
+
+        harness.model.draft = "普通问题"
+        harness.model.sendMessage()
+        #expect(await waitUntil { !harness.model.isStreaming })
+
+        #expect(!harness.model.isWebSearchEnabled)
+        #expect(searchProvider.queries.isEmpty)
+        #expect(streamer.callCount == 1)
+        #expect(
+            streamer.receivedMessages.first?.contains {
+                $0.role == .system && $0.content.hasPrefix("[联网搜索结果]")
+            } == false
+        )
+    }
+
+    @Test func webSearchFailureStopsBeforeModelRequest() async {
+        let searchProvider = StubWebSearchProvider(
+            result: .failure(WebSearchError.network("离线"))
+        )
+        let streamer = ScriptedStreamer([.success(["不应发送"])])
+        let harness = makeHarness(streamer: streamer, searchProvider: searchProvider)
+        defer { harness.cleanup() }
+
+        harness.model.setWebSearchEnabled(true)
+        harness.model.draft = "查一下新闻"
+        harness.model.sendMessage()
+        #expect(await waitUntil { !harness.model.isStreaming })
+
+        #expect(searchProvider.queries == ["查一下新闻"])
+        #expect(streamer.callCount == 0)
+        #expect(harness.model.messages.map(\.role) == [.user])
+        #expect(harness.model.errorMessage?.contains("联网搜索") == true)
+        #expect(harness.model.canRetry)
+    }
+
+    @Test func stoppingDuringWebSearchCancelsTheSearch() async {
+        let searchProvider = DelayedWebSearchProvider(delayNanoseconds: 300_000_000)
+        let streamer = ScriptedStreamer([.success(["不应发送"])])
+        let harness = makeHarness(streamer: streamer, searchProvider: searchProvider)
+        defer { harness.cleanup() }
+
+        harness.model.setWebSearchEnabled(true)
+        harness.model.draft = "慢查询"
+        harness.model.sendMessage()
+        #expect(await waitUntil { harness.model.isSearchingWeb })
+        harness.model.stopStreaming()
+        try? await Task.sleep(nanoseconds: 50_000_000)
+
+        #expect(!harness.model.isStreaming)
+        #expect(!harness.model.isSearchingWeb)
+        #expect(streamer.callCount == 0)
+        #expect(harness.model.messages.map(\.role) == [.user])
+        #expect(harness.model.errorMessage == nil)
     }
 }

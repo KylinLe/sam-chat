@@ -2,10 +2,12 @@
 """Small OpenAI-compatible mock server for local SAM Chat integration checks."""
 
 import argparse
+import html
 import json
 import sys
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlsplit
 
 API_KEY = "test-key"
 
@@ -31,8 +33,34 @@ class Handler(BaseHTTPRequestHandler):
         self._json(401, {"error": {"message": "mock: invalid api key"}})
 
     def do_GET(self):
+        parsed = urlsplit(self.path)
         if self.path == "/health":
             self._json(200, {"ok": True})
+            return
+        if parsed.path.rstrip("/") == "/search":
+            query = parse_qs(parsed.query).get("q", [""])[0].strip()
+            if not query:
+                self._json(400, {"error": {"message": "mock: missing search query"}})
+                return
+            escaped = html.escape(query, quote=True)
+            rss = f"""<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0"><channel><title>SAM Chat mock search</title>
+<item>
+<title>Mock result for {escaped}</title>
+<link>https://example.com/mock-search</link>
+<description>&lt;p&gt;Mock search snippet for {escaped}&lt;/p&gt;</description>
+</item>
+<item>
+<title>Second result for {escaped}</title>
+<link>https://example.org/second</link>
+<description>Another mock result.</description>
+</item>
+</channel></rss>""".encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/rss+xml; charset=utf-8")
+            self.send_header("Content-Length", str(len(rss)))
+            self.end_headers()
+            self.wfile.write(rss)
             return
         if self.path.rstrip("/") == "/v1/models":
             if not self._authorized():

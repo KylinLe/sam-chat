@@ -127,4 +127,53 @@ struct LocalHTTPIntegrationTests {
                 .messages.last?.content == "你好，我是 SAM。"
         )
     }
+
+    @Test
+    @MainActor
+    func viewModelUsesRSSSearchFromLocalServer() async throws {
+        guard let environment = mockEnvironment() else { return }
+        let profile = ProviderProfile(
+            presetID: "custom",
+            baseURL: environment.baseURL,
+            model: "mock-stream"
+        )
+        let searchEndpoint = URL(string: environment.baseURL)!
+            .deletingLastPathComponent()
+            .appendingPathComponent("search")
+        let settings = MemorySettingsStore(profile: profile)
+        let keys = MemoryAPIKeyStore(keys: ["custom": environment.apiKey])
+        let conversation = makeTemporaryConversationStore()
+        defer { try? FileManager.default.removeItem(at: conversation.directory) }
+
+        let model = ChatViewModel(
+            settingsStore: settings,
+            keyStore: keys,
+            historyStore: conversation.store,
+            historyPreferences: MemoryHistoryPreferencesStore(),
+            apiKeyRiskStore: MemoryAPIKeyRiskStore(),
+            streamer: URLSessionChatStreamer(),
+            modelClient: OpenAIModelClient(),
+            contextProvider: FixedContextProvider(),
+            searchProvider: BingRSSWebSearchClient(endpoint: searchEndpoint),
+            webSearchPreferences: MemoryWebSearchPreferencesStore(enabled: true)
+        )
+        model.draft = "联网搜索测试"
+        model.sendMessage()
+
+        let deadline = Date().addingTimeInterval(5)
+        while model.isStreaming && Date() < deadline {
+            try? await Task.sleep(nanoseconds: 20_000_000)
+        }
+
+        #expect(!model.isStreaming)
+        #expect(model.errorMessage == nil)
+        #expect(model.messages.map(\.role) == [.user, .assistant])
+        #expect(model.messages.last?.sources?.count == 2)
+        #expect(model.messages.last?.sources?.first?.title == "Mock result for 联网搜索测试")
+        #expect(model.messages.last?.sources?.first?.url == "https://example.com/mock-search")
+        #expect(
+            conversation.store.loadState().conversations.first?
+                .messages.last?.sources?.count == 2
+        )
+    }
 }

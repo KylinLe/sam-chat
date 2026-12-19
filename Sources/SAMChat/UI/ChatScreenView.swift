@@ -221,6 +221,36 @@ private struct ComposerView: View {
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 7) {
+            Button {
+                model.setWebSearchEnabled(!model.isWebSearchEnabled)
+            } label: {
+                Image(systemName: "globe")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(
+                        model.isWebSearchEnabled
+                            ? SAMTheme.accentText(colorScheme)
+                            : SAMTheme.secondaryText(colorScheme)
+                    )
+                    .frame(width: 28, height: 28)
+                    .background(
+                        Circle()
+                            .fill(
+                                model.isWebSearchEnabled
+                                    ? SAMTheme.accent.opacity(0.16)
+                                    : Color.clear
+                            )
+                    )
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .help(
+                model.isWebSearchEnabled
+                    ? "联网搜索已开启，点击关闭（查询会发送给 Bing）"
+                    : "开启联网搜索（查询会发送给 Bing）"
+            )
+            .accessibilityLabel("联网搜索")
+            .accessibilityValue(model.isWebSearchEnabled ? "已开启" : "已关闭")
+
             TextField(
                 "",
                 text: $model.draft,
@@ -246,7 +276,7 @@ private struct ComposerView: View {
                     model.sendMessage()
                     return .handled
                 }
-                .padding(.leading, 7)
+                .padding(.leading, 2)
                 .padding(.vertical, 8)
                 .frame(minHeight: 34)
 

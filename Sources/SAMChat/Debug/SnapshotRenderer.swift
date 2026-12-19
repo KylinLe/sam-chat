@@ -89,6 +89,22 @@ private final class SnapshotRiskStore: APIKeyRiskStoring {
     }
 }
 
+private final class SnapshotWebSearchPreferencesStore: WebSearchPreferencesStoring {
+    var enabled: Bool
+
+    init(_ enabled: Bool = false) {
+        self.enabled = enabled
+    }
+
+    func loadEnabled() -> Bool {
+        enabled
+    }
+
+    func saveEnabled(_ enabled: Bool) {
+        self.enabled = enabled
+    }
+}
+
 @MainActor
 enum SnapshotRenderer {
     private static let canvas = CGSize(
@@ -126,6 +142,12 @@ enum SnapshotRenderer {
                 profile: settings,
                 configured: true,
                 history: makeConversation(messages: [], name: "empty")
+            )
+            let searchModel = makeModel(
+                profile: settings,
+                configured: true,
+                history: makeConversation(messages: sampleSearchMessages, name: "search"),
+                webSearchEnabled: true
             )
             let settingsModel = makeModel(
                 profile: nil,
@@ -166,6 +188,11 @@ enum SnapshotRenderer {
                 RootView(model: emptyModel),
                 colorScheme: .light,
                 to: directory.appendingPathComponent("empty-light.png")
+            )
+            try renderWithHostingView(
+                RootView(model: searchModel),
+                colorScheme: .light,
+                to: directory.appendingPathComponent("search-light.png")
             )
             try renderWithHostingView(
                 RootView(model: settingsModel),
@@ -217,12 +244,45 @@ enum SnapshotRenderer {
         ]
     }
 
+    private static var sampleSearchMessages: [ChatMessage] {
+        [
+            ChatMessage(
+                role: .user,
+                content: "最近 Swift 有什么值得关注的新变化？"
+            ),
+            ChatMessage(
+                role: .assistant,
+                content: """
+                根据搜索结果，近期值得关注的方向包括：
+
+                1. Swift 6 的严格并发检查帮助在编译期发现数据竞争 [1]。
+                2. Swift Testing 提供了更简洁的测试写法 [2]。
+
+                如果你愿意，我可以继续展开其中某一项。
+                """,
+                sources: [
+                    WebSearchSource(
+                        title: "Swift 6: Eliminate data races",
+                        url: "https://www.swift.org/blog/swift-6/",
+                        snippet: "Swift 6 helps developers eliminate data races at compile time."
+                    ),
+                    WebSearchSource(
+                        title: "Swift Testing",
+                        url: "https://developer.apple.com/xcode/swift-testing/",
+                        snippet: "A modern testing library for Swift."
+                    ),
+                ]
+            ),
+        ]
+    }
+
     private static func makeModel(
         profile: ProviderProfile?,
         configured: Bool,
         history: ChatHistoryStore,
         retention: HistoryRetention = .never,
-        riskAcknowledged: Bool = true
+        riskAcknowledged: Bool = true,
+        webSearchEnabled: Bool = false
     ) -> ChatViewModel {
         ChatViewModel(
             settingsStore: SnapshotSettingsStore(profile),
@@ -231,7 +291,8 @@ enum SnapshotRenderer {
             historyPreferences: SnapshotHistoryPreferencesStore(retention),
             apiKeyRiskStore: SnapshotRiskStore(riskAcknowledged),
             streamer: SnapshotStreamer(),
-            modelClient: SnapshotModelClient()
+            modelClient: SnapshotModelClient(),
+            webSearchPreferences: SnapshotWebSearchPreferencesStore(webSearchEnabled)
         )
     }
 

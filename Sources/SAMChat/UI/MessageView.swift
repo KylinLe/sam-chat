@@ -12,7 +12,8 @@ struct MessageListView: View {
                     ForEach(model.messages) { message in
                         MessageRowView(
                             message: message,
-                            isStreaming: model.streamingMessageID == message.id
+                            isStreaming: model.streamingMessageID == message.id,
+                            isSearching: model.isSearchingWeb && model.streamingMessageID == message.id
                         )
                         .id(message.id)
                     }
@@ -29,6 +30,9 @@ struct MessageListView: View {
                 scrollToBottom(proxy, animated: true)
             }
             .onChange(of: model.messages.last?.content) { _, _ in
+                scrollToBottom(proxy, animated: false)
+            }
+            .onChange(of: model.messages.last?.sources?.count) { _, _ in
                 scrollToBottom(proxy, animated: false)
             }
             .onAppear {
@@ -54,6 +58,7 @@ struct MessageListView: View {
 private struct MessageRowView: View {
     let message: ChatMessage
     let isStreaming: Bool
+    let isSearching: Bool
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
@@ -106,7 +111,7 @@ private struct MessageRowView: View {
                     HStack(spacing: 8) {
                         ProgressView()
                             .controlSize(.small)
-                        Text("正在思考…")
+                        Text(isSearching ? "正在联网搜索…" : "正在思考…")
                             .font(.system(size: 13))
                             .foregroundStyle(SAMTheme.secondaryText(colorScheme))
                     }
@@ -127,10 +132,75 @@ private struct MessageRowView: View {
                 } else if !message.content.isEmpty {
                     CopyMessageButton(text: message.content)
                 }
+
+                if let sources = message.sources, !sources.isEmpty {
+                    WebSearchSourcesView(sources: sources)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct WebSearchSourcesView: View {
+    let sources: [WebSearchSource]
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 5) {
+                Image(systemName: "globe")
+                    .font(.system(size: 9.5, weight: .semibold))
+                Text("联网搜索 · \(sources.count) 个来源")
+                    .font(.system(size: 10.5, weight: .semibold))
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(SAMTheme.secondaryText(colorScheme))
+
+            ForEach(Array(sources.enumerated()), id: \.element.id) { index, source in
+                if let destination = URL(string: source.url),
+                   let scheme = destination.scheme?.lowercased(),
+                   scheme == "http" || scheme == "https" {
+                    Link(destination: destination) {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text("\(index + 1)")
+                                .font(.system(size: 9, weight: .bold, design: .monospaced))
+                                .foregroundStyle(SAMTheme.secondaryText(colorScheme))
+                                .frame(width: 12, alignment: .leading)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(source.title.isEmpty ? source.url : source.title)
+                                    .font(.system(size: 11, weight: .medium))
+                                    .foregroundStyle(SAMTheme.accentText(colorScheme))
+                                    .lineLimit(1)
+                                Text(destination.host ?? source.url)
+                                    .font(.system(size: 9.5))
+                                    .foregroundStyle(SAMTheme.tertiaryText(colorScheme))
+                                    .lineLimit(1)
+                            }
+                            Spacer(minLength: 4)
+                            Image(systemName: "arrow.up.right")
+                                .font(.system(size: 8, weight: .semibold))
+                                .foregroundStyle(SAMTheme.tertiaryText(colorScheme))
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help(source.snippet.isEmpty ? source.url : source.snippet)
+                }
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(SAMTheme.fieldFill(colorScheme).opacity(0.8))
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(SAMTheme.fieldStroke(colorScheme), lineWidth: 1)
+        }
     }
 }
 

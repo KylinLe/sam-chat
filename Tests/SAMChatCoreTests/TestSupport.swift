@@ -143,6 +143,62 @@ final class MemoryAPIKeyRiskStore: APIKeyRiskStoring {
     }
 }
 
+final class MemoryWebSearchPreferencesStore: WebSearchPreferencesStoring {
+    var enabled: Bool
+
+    init(enabled: Bool = false) {
+        self.enabled = enabled
+    }
+
+    func loadEnabled() -> Bool {
+        enabled
+    }
+
+    func saveEnabled(_ enabled: Bool) {
+        self.enabled = enabled
+    }
+}
+
+final class StubWebSearchProvider: WebSearchProviding {
+    var result: Result<[WebSearchSource], Error>
+    private(set) var queries: [String] = []
+    private(set) var limits: [Int] = []
+
+    init(result: Result<[WebSearchSource], Error> = .success([])) {
+        self.result = result
+    }
+
+    func search(query: String, limit: Int) async throws -> [WebSearchSource] {
+        queries.append(query)
+        limits.append(limit)
+        return try result.get()
+    }
+}
+
+final class DelayedWebSearchProvider: WebSearchProviding {
+    let source: WebSearchSource
+    let delayNanoseconds: UInt64
+    private(set) var queries: [String] = []
+
+    init(
+        source: WebSearchSource = WebSearchSource(
+            title: "Late result",
+            url: "https://example.com/late",
+            snippet: "A delayed search result."
+        ),
+        delayNanoseconds: UInt64 = 300_000_000
+    ) {
+        self.source = source
+        self.delayNanoseconds = delayNanoseconds
+    }
+
+    func search(query: String, limit: Int) async throws -> [WebSearchSource] {
+        queries.append(query)
+        try await Task.sleep(nanoseconds: delayNanoseconds)
+        return [source]
+    }
+}
+
 final class FixedContextProvider: LocalContextProviding {
     var text: String?
 
