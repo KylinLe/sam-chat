@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>SAM Chat menu bar icon</title>
+  <g transform="translate(2 4.23) scale(0.03623) translate(-236 -320)">
+    <path d="M340 320H684C741 320 788 366 788 424V564C788 621 741 668 684 668H426L307 749C295 758 281 750 284 735L298 668C256 662 236 618 236 564V424C236 366 283 320 340 320Z" fill="none" stroke="#000000" stroke-width="46" stroke-linejoin="round"/>
+    <path d="M516 386C530 443 565 479 622 493C565 507 530 543 516 600C502 543 467 507 410 493C467 479 502 443 516 386Z" fill="#000000"/>
+  </g>
+</svg>
