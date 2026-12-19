@@ -21,7 +21,7 @@ struct APIKeyRiskNoticeView: View {
                         .foregroundStyle(SAMTheme.primaryText(colorScheme))
                 }
 
-                Text("为了不再每次输入钥匙串密码，SAM Chat 会把 API Key 保存在本机文件中，而不是钥匙串里。该文件仅当前用户可读，但内容是明文，没有加密保护。")
+                Text("SAM Chat 会把 API Key 保存在本机文件中。该文件仅当前用户可读，但内容是明文，没有加密保护。")
                     .font(.system(size: 12))
                     .foregroundStyle(SAMTheme.primaryText(colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
