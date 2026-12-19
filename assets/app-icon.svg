@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">SAM Chat</title>
+  <desc id="desc">A frosted glass speech bubble with a sparkle, set on a blue-violet squircle.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="166" y1="100" x2="862" y2="934" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8EE7FF"/>
+      <stop offset=".34" stop-color="#5DB8FF"/>
+      <stop offset=".62" stop-color="#5C86FF"/>
+      <stop offset=".84" stop-color="#6E5CF2"/>
+      <stop offset="1" stop-color="#8950D7"/>
+    </linearGradient>
+    <radialGradient id="topLight" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(291 176) rotate(45) scale(510 420)">
+      <stop stop-color="#FFFFFF" stop-opacity=".6"/>
+      <stop offset=".42" stop-color="#FFFFFF" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bottomBloom" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(750 868) rotate(-132) scale(470 330)">
+      <stop stop-color="#FFB9F7" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#FFB9F7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="512" y1="100" x2="512" y2="924" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".86"/>
+      <stop offset=".32" stop-color="#FFFFFF" stop-opacity=".22"/>
+      <stop offset=".64" stop-color="#FFFFFF" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#FFEDFF" stop-opacity=".28"/>
+    </linearGradient>
+    <linearGradient id="bubble" x1="396" y1="317" x2="610" y2="754" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".99"/>
+      <stop offset=".54" stop-color="#F4FCFF" stop-opacity=".96"/>
+      <stop offset="1" stop-color="#B9E2FF" stop-opacity=".88"/>
+    </linearGradient>
+    <linearGradient id="bubbleGloss" x1="512" y1="318" x2="512" y2="670" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".55"/>
+      <stop offset=".46" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#78B8FF" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="bubbleRim" x1="512" y1="318" x2="512" y2="754" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset=".58" stop-color="#FFFFFF" stop-opacity=".50"/>
+      <stop offset="1" stop-color="#D4F0FF" stop-opacity=".62"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="442" y1="397" x2="587" y2="596" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5379FF"/>
+      <stop offset=".52" stop-color="#2B55E8"/>
+      <stop offset="1" stop-color="#16328F"/>
+    </linearGradient>
+
+    <filter id="tileShadow" x="24" y="52" width="976" height="958" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="26" stdDeviation="26" flood-color="#1D2B83" flood-opacity=".30"/>
+    </filter>
+    <filter id="bubbleShadow" x="150" y="240" width="740" height="610" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="24" stdDeviation="24" flood-color="#1B39A1" flood-opacity=".36"/>
+    </filter>
+    <filter id="softBlur" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="68"/>
+    </filter>
+
+    <clipPath id="tileClip">
+      <path d="M512 100C700 100 791 100 858 160C924 220 924 331 924 512C924 693 924 804 858 864C791 924 700 924 512 924C324 924 233 924 166 864C100 804 100 693 100 512C100 331 100 220 166 160C233 100 324 100 512 100Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Tile -->
+  <path d="M512 100C700 100 791 100 858 160C924 220 924 331 924 512C924 693 924 804 858 864C791 924 700 924 512 924C324 924 233 924 166 864C100 804 100 693 100 512C100 331 100 220 166 160C233 100 324 100 512 100Z" fill="url(#bg)" filter="url(#tileShadow)"/>
+  <g clip-path="url(#tileClip)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#topLight)"/>
+    <rect x="100" y="100" width="824" height="824" fill="url(#bottomBloom)"/>
+    <circle cx="765" cy="250" r="185" fill="#A6EEFF" opacity=".28" filter="url(#softBlur)"/>
+    <circle cx="218" cy="808" r="212" fill="#D994FF" opacity=".32" filter="url(#softBlur)"/>
+    <path d="M167 337C187 229 267 153 380 126" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <path d="M512 100C700 100 791 100 858 160C924 220 924 331 924 512C924 693 924 804 858 864C791 924 700 924 512 924C324 924 233 924 166 864C100 804 100 693 100 512C100 331 100 220 166 160C233 100 324 100 512 100Z" stroke="url(#rim)" stroke-width="4"/>
+
+  <!-- Glass speech bubble -->
+  <g filter="url(#bubbleShadow)">
+    <path d="M340 320H684C741 320 788 366 788 424V564C788 621 741 668 684 668H426L307 749C295 758 281 750 284 735L298 668C256 662 236 618 236 564V424C236 366 283 320 340 320Z" fill="url(#bubble)"/>
+  </g>
+  <path d="M340 320H684C741 320 788 366 788 424V564C788 621 741 668 684 668H426L307 749C295 758 281 750 284 735L298 668C256 662 236 618 236 564V424C236 366 283 320 340 320Z" fill="url(#bubbleGloss)" stroke="url(#bubbleRim)" stroke-width="4"/>
+  <path d="M300 446C301 403 327 367 365 349" stroke="#FFFFFF" stroke-opacity=".95" stroke-width="8" stroke-linecap="round"/>
+  <path d="M615 651C696 645 743 604 765 548" stroke="#70A8FF" stroke-opacity=".22" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Sparkle -->
+  <path d="M516 386C530 443 565 479 622 493C565 507 530 543 516 600C502 543 467 507 410 493C467 479 502 443 516 386Z" fill="url(#spark)"/>
+  <path d="M506 431C503 450 496 464 481 476" stroke="#C9DBFF" stroke-opacity=".8" stroke-width="7" stroke-linecap="round"/>
+</svg>
