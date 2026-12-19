@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 
 struct SettingsScreenView: View {
     @ObservedObject var model: ChatViewModel
+    let onClose: () -> Void
     @State private var isImporting = false
     @Environment(\.colorScheme) private var colorScheme
 
@@ -78,6 +79,8 @@ struct SettingsScreenView: View {
                 .padding(.top, 2)
                 .help("返回聊天，不保存当前修改")
             }
+
+            PanelCloseButton(action: onClose)
         }
         .padding(.horizontal, 18)
         .padding(.top, 14)

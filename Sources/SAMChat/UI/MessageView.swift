@@ -145,49 +145,68 @@ private struct MessageRowView: View {
 
 private struct WebSearchSourcesView: View {
     let sources: [WebSearchSource]
+    @State private var isExpanded = false
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            HStack(spacing: 5) {
-                Image(systemName: "globe")
-                    .font(.system(size: 9.5, weight: .semibold))
-                Text("联网搜索 · \(sources.count) 个来源")
-                    .font(.system(size: 10.5, weight: .semibold))
-                Spacer(minLength: 0)
-            }
-            .foregroundStyle(SAMTheme.secondaryText(colorScheme))
-
-            ForEach(Array(sources.enumerated()), id: \.element.id) { index, source in
-                if let destination = URL(string: source.url),
-                   let scheme = destination.scheme?.lowercased(),
-                   scheme == "http" || scheme == "https" {
-                    Link(destination: destination) {
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text("\(index + 1)")
-                                .font(.system(size: 9, weight: .bold, design: .monospaced))
-                                .foregroundStyle(SAMTheme.secondaryText(colorScheme))
-                                .frame(width: 12, alignment: .leading)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(source.title.isEmpty ? source.url : source.title)
-                                    .font(.system(size: 11, weight: .medium))
-                                    .foregroundStyle(SAMTheme.accentText(colorScheme))
-                                    .lineLimit(1)
-                                Text(destination.host ?? source.url)
-                                    .font(.system(size: 9.5))
-                                    .foregroundStyle(SAMTheme.tertiaryText(colorScheme))
-                                    .lineLimit(1)
-                            }
-                            Spacer(minLength: 4)
-                            Image(systemName: "arrow.up.right")
-                                .font(.system(size: 8, weight: .semibold))
-                                .foregroundStyle(SAMTheme.tertiaryText(colorScheme))
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .help(source.snippet.isEmpty ? source.url : source.snippet)
+            Button {
+                withAnimation(.easeInOut(duration: 0.16)) {
+                    isExpanded.toggle()
                 }
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "globe")
+                        .font(.system(size: 9.5, weight: .semibold))
+                    Text("联网搜索 · \(sources.count) 个来源")
+                        .font(.system(size: 10.5, weight: .semibold))
+                    Spacer(minLength: 4)
+                    Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                        .font(.system(size: 8.5, weight: .semibold))
+                }
+                .foregroundStyle(SAMTheme.secondaryText(colorScheme))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("联网搜索，\(sources.count) 个来源")
+            .accessibilityValue(isExpanded ? "已展开" : "已折叠")
+
+            if isExpanded {
+                VStack(alignment: .leading, spacing: 5) {
+                    ForEach(Array(sources.enumerated()), id: \.element.id) { index, source in
+                        if let destination = URL(string: source.url),
+                           let scheme = destination.scheme?.lowercased(),
+                           scheme == "http" || scheme == "https" {
+                            Link(destination: destination) {
+                                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                    Text("\(index + 1)")
+                                        .font(.system(size: 9, weight: .bold, design: .monospaced))
+                                        .foregroundStyle(SAMTheme.secondaryText(colorScheme))
+                                        .frame(width: 12, alignment: .leading)
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        Text(source.title.isEmpty ? source.url : source.title)
+                                            .font(.system(size: 11, weight: .medium))
+                                            .foregroundStyle(SAMTheme.accentText(colorScheme))
+                                            .lineLimit(1)
+                                        Text(destination.host ?? source.url)
+                                            .font(.system(size: 9.5))
+                                            .foregroundStyle(SAMTheme.tertiaryText(colorScheme))
+                                            .lineLimit(1)
+                                    }
+                                    Spacer(minLength: 4)
+                                    Image(systemName: "arrow.up.right")
+                                        .font(.system(size: 8, weight: .semibold))
+                                        .foregroundStyle(SAMTheme.tertiaryText(colorScheme))
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .help(source.snippet.isEmpty ? source.url : source.snippet)
+                        }
+                    }
+                }
+                .padding(.top, 2)
+                .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
         .padding(.horizontal, 10)

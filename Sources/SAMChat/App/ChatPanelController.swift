@@ -13,9 +13,14 @@ final class ChatPanelController: NSObject {
     private let viewModel: ChatViewModel
     private let statusItem: NSStatusItem
     private let panel: ChatPanel
-    private let hostingView: NSHostingView<RootView>
+    private lazy var hostingView: NSHostingView<RootView> = {
+        NSHostingView(
+            rootView: RootView(model: viewModel) { [weak self] in
+                self?.hidePanel()
+            }
+        )
+    }()
 
-    private var globalClickMonitor: Any?
     private var localKeyMonitor: Any?
     private var hotKeyRef: EventHotKeyRef?
     private var hotKeyHandler: EventHandlerRef?
@@ -36,12 +41,11 @@ final class ChatPanelController: NSObject {
             backing: .buffered,
             defer: false
         )
-        self.hostingView = NSHostingView(rootView: RootView(model: viewModel))
         super.init()
 
         configurePanel(size: size)
         configureStatusItem()
-        installMonitors()
+        installLocalKeyMonitor()
         installGlobalHotKey()
     }
 
@@ -107,22 +111,7 @@ final class ChatPanelController: NSObject {
         return fallback
     }
 
-    private func installMonitors() {
-        globalClickMonitor = NSEvent.addGlobalMonitorForEvents(
-            matching: [.leftMouseDown, .rightMouseDown]
-        ) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                guard let self,
-                      self.panel.isVisible,
-                      NSApp.modalWindow == nil,
-                      self.panel.attachedSheet == nil
-                else {
-                    return
-                }
-                self.hidePanel(restoreFocus: false)
-            }
-        }
-
+    private func installLocalKeyMonitor() {
         localKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             MainActor.assumeIsolated {
                 guard let self, self.panel.isKeyWindow else {

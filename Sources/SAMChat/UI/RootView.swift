@@ -3,6 +3,7 @@ import SwiftUI
 
 struct RootView: View {
     @ObservedObject var model: ChatViewModel
+    var onClose: () -> Void = {}
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorScheme) private var colorScheme
 
@@ -10,11 +11,11 @@ struct RootView: View {
         Group {
             switch model.screen {
             case .chat:
-                ChatScreenView(model: model)
+                ChatScreenView(model: model, onClose: onClose)
             case .settings:
-                SettingsScreenView(model: model)
+                SettingsScreenView(model: model, onClose: onClose)
             case .history:
-                HistoryScreenView(model: model)
+                HistoryScreenView(model: model, onClose: onClose)
             }
         }
         .frame(width: SAMChatDefaults.panelWidth, height: SAMChatDefaults.panelHeight)

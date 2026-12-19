@@ -17,6 +17,7 @@ private enum PendingHistoryAction: Identifiable {
 
 struct HistoryScreenView: View {
     @ObservedObject var model: ChatViewModel
+    let onClose: () -> Void
     @Environment(\.colorScheme) private var colorScheme
     @State private var pendingAction: PendingHistoryAction?
 
@@ -95,6 +96,8 @@ struct HistoryScreenView: View {
             .buttonStyle(.plain)
             .font(.system(size: 12, weight: .semibold))
             .foregroundStyle(SAMTheme.accentText(colorScheme))
+
+            PanelCloseButton(action: onClose)
         }
         .padding(.horizontal, 18)
         .padding(.top, 16)

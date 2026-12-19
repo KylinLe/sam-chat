@@ -4,11 +4,12 @@ import SwiftUI
 
 struct ChatScreenView: View {
     @ObservedObject var model: ChatViewModel
+    let onClose: () -> Void
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(spacing: 0) {
-            ChatHeaderView(model: model)
+            ChatHeaderView(model: model, onClose: onClose)
                 .padding(.horizontal, 16)
                 .padding(.top, 13)
                 .padding(.bottom, 10)
@@ -42,33 +43,28 @@ struct ChatScreenView: View {
 
 private struct ChatHeaderView: View {
     @ObservedObject var model: ChatViewModel
+    let onClose: () -> Void
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        HStack(spacing: 10) {
-            AppMarkView()
-
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: 8) {
+            HStack(spacing: 5) {
+                Circle()
+                    .fill(model.isConfigured ? Color.green.opacity(0.85) : Color.orange)
+                    .frame(width: 6, height: 6)
                 Text("SAM Chat")
                     .font(.system(size: 14, weight: .semibold, design: .rounded))
                     .foregroundStyle(SAMTheme.primaryText(colorScheme))
-
-                HStack(spacing: 5) {
-                    Circle()
-                        .fill(model.isConfigured ? Color.green.opacity(0.85) : Color.orange)
-                        .frame(width: 6, height: 6)
-                    Text(model.isConfigured ? model.activeProfile.model : "尚未连接模型")
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
-                        .foregroundStyle(SAMTheme.secondaryText(colorScheme))
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                }
             }
+            .fixedSize()
+            .help(model.isConfigured ? "当前模型：\(model.activeProfile.model)" : "尚未连接模型")
 
-            Spacer(minLength: 8)
+            Spacer(minLength: 2)
 
-            GlassEffectContainer(spacing: 6) {
-                HStack(spacing: 6) {
+            WebSearchToggleButton(model: model)
+
+            GlassEffectContainer(spacing: 5) {
+                HStack(spacing: 5) {
                     GlassIconButton(
                         systemName: "square.and.pencil",
                         title: "新对话（⌘N）",
@@ -89,7 +85,61 @@ private struct ChatHeaderView: View {
                     .keyboardShortcut(",", modifiers: .command)
                 }
             }
+
+            PanelCloseButton(action: onClose)
         }
+    }
+}
+
+private struct WebSearchToggleButton: View {
+    @ObservedObject var model: ChatViewModel
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        Button {
+            model.setWebSearchEnabled(!model.isWebSearchEnabled)
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: "globe")
+                    .font(.system(size: 11, weight: .semibold))
+                Text("联网搜索")
+                    .font(.system(size: 11, weight: .semibold))
+            }
+            .foregroundStyle(
+                model.isWebSearchEnabled
+                    ? SAMTheme.accentText(colorScheme)
+                    : SAMTheme.secondaryText(colorScheme)
+            )
+            .padding(.horizontal, 8)
+            .frame(height: 30)
+            .background(
+                Capsule()
+                    .fill(
+                        model.isWebSearchEnabled
+                            ? SAMTheme.accent.opacity(0.15)
+                            : SAMTheme.fieldFill(colorScheme)
+                    )
+            )
+            .overlay(
+                Capsule()
+                    .strokeBorder(
+                        model.isWebSearchEnabled
+                            ? SAMTheme.accent.opacity(0.32)
+                            : SAMTheme.fieldStroke(colorScheme),
+                        lineWidth: 1
+                    )
+            )
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .help(
+            model.isWebSearchEnabled
+                ? "联网搜索已开启，点击关闭（查询会发送给 Bing）"
+                : "开启联网搜索（查询会发送给 Bing）"
+        )
+        .accessibilityLabel("联网搜索")
+        .accessibilityValue(model.isWebSearchEnabled ? "已开启" : "已关闭")
+        .fixedSize(horizontal: true, vertical: false)
     }
 }
 
@@ -221,36 +271,6 @@ private struct ComposerView: View {
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 7) {
-            Button {
-                model.setWebSearchEnabled(!model.isWebSearchEnabled)
-            } label: {
-                Image(systemName: "globe")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(
-                        model.isWebSearchEnabled
-                            ? SAMTheme.accentText(colorScheme)
-                            : SAMTheme.secondaryText(colorScheme)
-                    )
-                    .frame(width: 28, height: 28)
-                    .background(
-                        Circle()
-                            .fill(
-                                model.isWebSearchEnabled
-                                    ? SAMTheme.accent.opacity(0.16)
-                                    : Color.clear
-                            )
-                    )
-                    .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .help(
-                model.isWebSearchEnabled
-                    ? "联网搜索已开启，点击关闭（查询会发送给 Bing）"
-                    : "开启联网搜索（查询会发送给 Bing）"
-            )
-            .accessibilityLabel("联网搜索")
-            .accessibilityValue(model.isWebSearchEnabled ? "已开启" : "已关闭")
-
             TextField(
                 "",
                 text: $model.draft,
@@ -276,7 +296,7 @@ private struct ComposerView: View {
                     model.sendMessage()
                     return .handled
                 }
-                .padding(.leading, 2)
+                .padding(.leading, 7)
                 .padding(.vertical, 8)
                 .frame(minHeight: 34)
 

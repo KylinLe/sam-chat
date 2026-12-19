@@ -136,6 +136,32 @@ struct GlassIconButton: View {
     }
 }
 
+struct PanelCloseButton: View {
+    let action: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "xmark")
+                .font(.system(size: 10, weight: .bold))
+                .foregroundStyle(SAMTheme.secondaryText(colorScheme))
+                .frame(width: 28, height: 28)
+                .background(
+                    Circle()
+                        .fill(SAMTheme.fieldFill(colorScheme).opacity(0.8))
+                )
+                .overlay(
+                    Circle()
+                        .strokeBorder(SAMTheme.fieldStroke(colorScheme), lineWidth: 1)
+                )
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .help("关闭窗口（Esc）")
+        .accessibilityLabel("关闭窗口")
+    }
+}
+
 struct ToolbarGlassButton: View {
     let systemName: String
     let title: String

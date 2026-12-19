@@ -17,6 +17,17 @@ enum DebugSmokeTest {
             try? await Task.sleep(nanoseconds: 500_000_000)
             DebugTrace.log("smoke after show: \(controller.debugStatus())")
 
+            if let finder = NSWorkspace.shared.runningApplications.first(where: {
+                $0.bundleIdentifier == "com.apple.finder"
+            }) {
+                finder.activate(options: [])
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                DebugTrace.log("smoke after switching app: \(controller.debugStatus())")
+                controller.showPanel()
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                DebugTrace.log("smoke after refocusing: \(controller.debugStatus())")
+            }
+
             let responder = NSApp.keyWindow?.firstResponder
             if let textView = responder as? NSTextView {
                 textView.setMarkedText(
