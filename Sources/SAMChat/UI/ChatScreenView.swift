@@ -233,10 +233,13 @@ private struct ComposerView: View {
                 .foregroundStyle(SAMTheme.primaryText(colorScheme))
                 .lineLimit(1...5)
                 .focused($isFocused)
-                .onSubmit {
-                    model.sendMessage()
-                }
                 .onKeyPress(.return, phases: .down) { press in
+                    // Enter belongs to the input method while marked text
+                    // (for example unfinished Chinese pinyin) exists. Let the
+                    // text field commit that text instead of sending a message.
+                    guard !isComposingText else {
+                        return .ignored
+                    }
                     guard !press.modifiers.contains(.shift) else {
                         return .ignored
                     }
@@ -299,5 +302,12 @@ private struct ComposerView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
             isFocused = true
         }
+    }
+
+    private var isComposingText: Bool {
+        guard let inputClient = NSApp.keyWindow?.firstResponder as? any NSTextInputClient else {
+            return false
+        }
+        return inputClient.hasMarkedText()
     }
 }

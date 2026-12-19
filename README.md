@@ -11,13 +11,13 @@
 
 SAM Chat 为 macOS 26 及以上系统打造。点击状态栏图标，一块带有原生 Liquid Glass 质感的聊天面板会从菜单栏下方展开——不占 Dock，不需要切换窗口，把「随手问一句」这件事做得更快、更顺手。
 
-当前版本是 **v0.1.1 MVP**。用户用自己的 API Key 连接 OpenAI 兼容的模型服务，请求从本机直接发往所选服务商。
+当前版本是 **v0.1.2 MVP**。用户用自己的 API Key 连接 OpenAI 兼容的模型服务，请求从本机直接发往所选服务商。
 
 ## 已有功能
 
 - **菜单栏面板**：点击状态栏图标展开或收起；按 `Esc` 或点击面板外部收起。不显示 Dock 图标。
 - **退出入口**：右键状态栏图标可以看到「打开 SAM Chat」「设置…」「隐藏面板」「退出 SAM Chat」；设置页底部也有「退出 SAM Chat」按钮。
-- **快捷键**：`⌥Space` 可在任意应用前切换面板；面板内还有 `⌘N`、`⌘Y`、`⌘,`、`⌘W`。输入框支持 `Enter` 发送、`Shift + Enter` 换行。
+- **快捷键**：`⌥Space` 可在任意应用前切换面板；面板内还有 `⌘N`、`⌘Y`、`⌘,`、`⌘W`。输入框支持 `Enter` 发送、`Shift + Enter` 换行；使用中文输入法组字时，`Enter` 只确认输入法内容，不会直接发送消息。
 - **流式对话**：支持 OpenAI 兼容的 Chat Completions 流式响应，可停止生成、失败后重试、复制回复。
 - **Markdown 渲染**：支持行内 Markdown、代码块和 GFM 表格；宽表格可以横向滚动。
 - **聊天记录**：可保存多段对话、切换、逐个删除或清空全部。对话标题会取首条用户消息；记录按最后更新时间排序。
@@ -44,11 +44,11 @@ SAM Chat 为 macOS 26 及以上系统打造。点击状态栏图标，一块带�
 
 ## 开始使用
 
-当前工作区已经生成可安装的磁盘映像：`dist/SAM-Chat-0.1.1.dmg`（SHA-256 校验文件位于同目录）。
+当前工作区已经生成可安装的磁盘映像：`dist/SAM-Chat-0.1.2.dmg`（SHA-256 校验文件位于同目录）。
 
 ### 从 DMG 安装
 
-1. 双击打开 `SAM-Chat-0.1.1.dmg`。
+1. 双击打开 `SAM-Chat-0.1.2.dmg`。
 2. 将 **SAM Chat** 拖入右侧的 **Applications** 文件夹。
 3. 推出磁盘映像，然后从「应用程序」文件夹启动 SAM Chat。
 
@@ -56,7 +56,7 @@ SAM Chat 为 macOS 26 及以上系统打造。点击状态栏图标，一块带�
 
 ```bash
 make dmg
-open "dist/SAM-Chat-0.1.1.dmg"
+open "dist/SAM-Chat-0.1.2.dmg"
 ```
 
 首次启动会自动展开设置页：选择服务商，粘贴或导入 API Key，确认 Base URL 和模型，然后点击「保存并开始聊天」。如果「获取可用模型」失败，可以手动填写模型名称。
@@ -164,7 +164,7 @@ scripts/                构建、SDK 解析、本地 mock 服务
 make build    # 编译调试版本
 make test     # 运行测试
 make app      # 编译 Release 并生成 dist/SAM Chat.app
-make dmg      # 编译 Release 并生成可拖拽安装的 dist/SAM-Chat-0.1.1.dmg
+make dmg      # 编译 Release 并生成可拖拽安装的 dist/SAM-Chat-0.1.2.dmg
 make run      # 构建并打开应用
 ```
 

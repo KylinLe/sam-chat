@@ -17,6 +17,31 @@ enum DebugSmokeTest {
             try? await Task.sleep(nanoseconds: 500_000_000)
             DebugTrace.log("smoke after show: \(controller.debugStatus())")
 
+            let responder = NSApp.keyWindow?.firstResponder
+            if let textView = responder as? NSTextView {
+                textView.setMarkedText(
+                    "nihao",
+                    selectedRange: NSRange(location: 5, length: 0),
+                    replacementRange: NSRange(location: NSNotFound, length: 0)
+                )
+                DebugTrace.log(
+                    "IME marked before return: hasMarked=\(textView.hasMarkedText()) draft=\(viewModel.draft.debugDescription)"
+                )
+                controller.debugPostKey(keyCode: 36, characters: "\r", modifiers: [])
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                DebugTrace.log(
+                    "IME marked after return: hasMarked=\(textView.hasMarkedText()) draft=\(viewModel.draft.debugDescription) messages=\(viewModel.messages.count)"
+                )
+                if textView.hasMarkedText() {
+                    textView.unmarkText()
+                }
+                viewModel.draft = ""
+            } else {
+                DebugTrace.log(
+                    "IME test skipped; first responder is \(responder.map { String(describing: type(of: $0)) } ?? "nil")"
+                )
+            }
+
             viewModel.draft = "你好"
             controller.debugPostKey(keyCode: 36, characters: "\r", modifiers: [])
             try? await Task.sleep(nanoseconds: 600_000_000)
