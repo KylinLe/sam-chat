@@ -44,11 +44,19 @@ SAM Chat 为 macOS 26 及以上系统打造。点击状态栏图标，一块带�
 
 ## 开始使用
 
-当前工作区已经生成可运行的应用：`dist/SAM Chat.app`。
+当前工作区已经生成可安装的磁盘映像：`dist/SAM-Chat-0.1.0.dmg`（SHA-256 校验文件位于同目录）。
+
+### 从 DMG 安装
+
+1. 双击打开 `SAM-Chat-0.1.0.dmg`。
+2. 将 **SAM Chat** 拖入右侧的 **Applications** 文件夹。
+3. 推出磁盘映像，然后从「应用程序」文件夹启动 SAM Chat。
+
+磁盘映像内附有「安装说明.txt」。也可以从源码重新生成：
 
 ```bash
-make app
-open "dist/SAM Chat.app"
+make dmg
+open "dist/SAM-Chat-0.1.0.dmg"
 ```
 
 首次启动会自动展开设置页：选择服务商，粘贴或导入 API Key，确认 Base URL 和模型，然后点击「保存并开始聊天」。如果「获取可用模型」失败，可以手动填写模型名称。
@@ -56,6 +64,19 @@ open "dist/SAM Chat.app"
 系统要求：**macOS 26 或更新版本**。从源码构建需要 Swift 6 工具链。构建脚本会选择可用的 SDK；如果只安装了 Command Line Tools 且新版 SDK 缺少 SwiftUI 宏插件，会自动回退到已安装的 macOS 26.5 SDK（可用 `SAMCHAT_SDK` 覆盖）。
 
 当前构建为本机 ad-hoc 签名，还没有 Developer ID 签名和 Apple 公证。
+
+### 卸载
+
+退出 SAM Chat，将「应用程序」里的 `SAM Chat.app` 移入废纸篓，再删除：
+
+```
+~/Library/Application Support/SAM Chat
+~/Library/Preferences/com.kylinle.samchat.plist
+~/Library/Caches/com.kylinle.samchat
+~/Library/Saved Application State/com.kylinle.samchat.savedState
+```
+
+偏好设置也可以用 `defaults delete com.kylinle.samchat` 删除。旧版本的钥匙串条目（如有）位于「钥匙串访问」的 `com.kylinle.samchat` 服务下。
 
 ### 从旧版本升级
 
@@ -143,6 +164,7 @@ scripts/                构建、SDK 解析、本地 mock 服务
 make build    # 编译调试版本
 make test     # 运行测试
 make app      # 编译 Release 并生成 dist/SAM Chat.app
+make dmg      # 编译 Release 并生成可拖拽安装的 dist/SAM-Chat-0.1.0.dmg
 make run      # 构建并打开应用
 ```
 
