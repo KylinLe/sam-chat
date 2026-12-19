@@ -14,7 +14,12 @@ struct MessageListView: View {
                             message: message,
                             isStreaming: model.streamingMessageID == message.id,
                             isSearching: model.isSearchingWeb && model.streamingMessageID == message.id
-                        )
+                        ) { expanded in
+                            guard expanded else { return }
+                            DispatchQueue.main.async {
+                                scrollToBottom(proxy, animated: true)
+                            }
+                        }
                         .id(message.id)
                     }
 
@@ -59,6 +64,7 @@ private struct MessageRowView: View {
     let message: ChatMessage
     let isStreaming: Bool
     let isSearching: Bool
+    let onSourcesExpanded: (Bool) -> Void
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
@@ -134,7 +140,7 @@ private struct MessageRowView: View {
                 }
 
                 if let sources = message.sources, !sources.isEmpty {
-                    WebSearchSourcesView(sources: sources)
+                    WebSearchSourcesView(sources: sources, onExpansionChange: onSourcesExpanded)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -145,15 +151,15 @@ private struct MessageRowView: View {
 
 private struct WebSearchSourcesView: View {
     let sources: [WebSearchSource]
+    let onExpansionChange: (Bool) -> Void
     @State private var isExpanded = false
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             Button {
-                withAnimation(.easeInOut(duration: 0.16)) {
-                    isExpanded.toggle()
-                }
+                isExpanded.toggle()
+                onExpansionChange(isExpanded)
             } label: {
                 HStack(spacing: 5) {
                     Image(systemName: "globe")
@@ -161,8 +167,9 @@ private struct WebSearchSourcesView: View {
                     Text("联网搜索 · \(sources.count) 个来源")
                         .font(.system(size: 10.5, weight: .semibold))
                     Spacer(minLength: 4)
-                    Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                    Image(systemName: "chevron.down")
                         .font(.system(size: 8.5, weight: .semibold))
+                        .rotationEffect(.degrees(isExpanded ? 180 : 0))
                 }
                 .foregroundStyle(SAMTheme.secondaryText(colorScheme))
                 .contentShape(Rectangle())
@@ -206,7 +213,6 @@ private struct WebSearchSourcesView: View {
                     }
                 }
                 .padding(.top, 2)
-                .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
         .padding(.horizontal, 10)
@@ -220,6 +226,7 @@ private struct WebSearchSourcesView: View {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(SAMTheme.fieldStroke(colorScheme), lineWidth: 1)
         }
+        .animation(.easeInOut(duration: 0.18), value: isExpanded)
     }
 }
 

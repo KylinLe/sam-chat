@@ -75,6 +75,8 @@ struct HistoryScreenView: View {
 
     private var header: some View {
         HStack(spacing: 9) {
+            PanelCloseButton(action: onClose)
+
             VStack(alignment: .leading, spacing: 2) {
                 Text("聊天记录")
                     .font(.system(size: 18, weight: .bold, design: .rounded))
@@ -97,7 +99,6 @@ struct HistoryScreenView: View {
             .font(.system(size: 12, weight: .semibold))
             .foregroundStyle(SAMTheme.accentText(colorScheme))
 
-            PanelCloseButton(action: onClose)
         }
         .padding(.horizontal, 18)
         .padding(.top, 16)

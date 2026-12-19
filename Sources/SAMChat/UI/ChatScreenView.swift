@@ -48,6 +48,8 @@ private struct ChatHeaderView: View {
 
     var body: some View {
         HStack(spacing: 8) {
+            PanelCloseButton(action: onClose)
+
             HStack(spacing: 5) {
                 Circle()
                     .fill(model.isConfigured ? Color.green.opacity(0.85) : Color.orange)
@@ -86,7 +88,6 @@ private struct ChatHeaderView: View {
                 }
             }
 
-            PanelCloseButton(action: onClose)
         }
     }
 }

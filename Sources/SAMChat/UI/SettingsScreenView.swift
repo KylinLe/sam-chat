@@ -53,6 +53,8 @@ struct SettingsScreenView: View {
 
     private var header: some View {
         HStack(alignment: .top, spacing: 11) {
+            PanelCloseButton(action: onClose)
+
             AppMarkView(size: 32)
                 .padding(.top, 2)
 
@@ -80,7 +82,6 @@ struct SettingsScreenView: View {
                 .help("返回聊天，不保存当前修改")
             }
 
-            PanelCloseButton(action: onClose)
         }
         .padding(.horizontal, 18)
         .padding(.top, 14)
