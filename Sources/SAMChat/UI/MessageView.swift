@@ -83,14 +83,10 @@ private struct MessageRowView: View {
             Spacer(minLength: 46)
             Text(message.content)
                 .font(.system(size: 14))
-                .foregroundStyle(.white)
+                .foregroundStyle(SAMTheme.primaryText(colorScheme))
+                .multilineTextAlignment(.leading)
                 .textSelection(.enabled)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-                .background(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .fill(SAMTheme.userBubble)
-                )
+                .padding(.vertical, 3)
                 .contextMenu {
                     Button("复制") {
                         Pasteboard.copy(message.content)

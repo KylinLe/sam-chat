@@ -380,6 +380,11 @@ struct SettingsScreenView: View {
                 .help("退出 SAM Chat")
                 .accessibilityLabel("退出 SAM Chat")
             }
+
+            Text("由 KylinLe 开发")
+                .font(.system(size: 10.5, weight: .medium))
+                .foregroundStyle(SAMTheme.tertiaryText(colorScheme))
+                .frame(maxWidth: .infinity, alignment: .center)
         }
         .padding(.horizontal, 18)
         .padding(.top, 8)
